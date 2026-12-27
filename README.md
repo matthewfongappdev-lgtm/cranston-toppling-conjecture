@@ -1,6 +1,6 @@
 # Equal toppling numbers force a tree: a proof of Cranston's conjecture
 
-Lean 4 proof by Matthew Fong (Tonbridge School, Tonbridge, UK), December 2026.
+Note: [PDF](paper/Fong-Cranston-toppling.pdf), [LaTeX source](paper/Fong-Cranston-toppling.tex). Lean 4 proof by Matthew Fong (Tonbridge School, Tonbridge, UK), December 2026. No human referee has checked the result.
 
 **Source.** D. B. West, *Games built on chip-firing*, [dwest.web.illinois.edu/regs/gamechip.html](https://dwest.web.illinois.edu/regs/gamechip.html), Question 3 (Cranston's conjecture).
 

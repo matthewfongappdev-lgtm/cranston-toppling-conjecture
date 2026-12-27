@@ -1,0 +1,129 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amssymb,mathtools,booktabs,enumitem}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\hypersetup{pdftitle={Equal toppling numbers force a tree: a proof of Cranston's conjecture},pdfauthor={Yik Chun (Matthew) Fong}}
+
+\title[Cranston's conjecture on toppling numbers]{Equal toppling numbers force a tree:\\ a proof of Cranston's conjecture}
+\author{Yik Chun (Matthew) Fong}
+\address{Tonbridge School, Tonbridge, United Kingdom}
+\date{27 December 2026}
+\subjclass[2020]{05C57, 91A46, 05C50}
+\keywords{toppling game, chip-firing, sandpile, combinatorial game, formal proof}
+
+\begin{document}
+\begin{abstract}
+In the toppling game on a connected graph, two players alternately add chips to vertices, each placement followed by chip-firing until the configuration
+stabilises; the game ends when a placement causes an endless cascade. Max tries to make the game long and Min tries to make it short. Cranston
+conjectured that the optimal lengths with Max starting and with Min starting are equal only on trees. We prove this. In fact, on every connected
+graph that contains a cycle, optimal play always ends with a move of Min, so the Max-start length is even and the Min-start length is odd. The proof
+uses only the capacity of stable configurations and a cut argument with the graph Laplacian. It has been checked in the Lean proof assistant.
+\end{abstract}
+\maketitle
+
+\section{The game and the conjecture}
+
+Let $G=(V,E)$ be a finite, simple, connected graph with $n\ge2$ vertices and $m$ edges, and let $d(v)$ be the degree of $v$. A \emph{configuration} is
+a function $x\colon V\to\mathbb Z_{\ge0}$. It is \emph{stable} if $x(v)<d(v)$ for every $v$. A vertex with $x(v)\ge d(v)$ may \emph{fire}, sending one chip to
+each neighbour. Starting from the empty configuration, Max and Min alternately place one chip on a vertex of their choice; after each placement,
+vertices fire until the configuration is stable. By the abelian property of chip-firing, whether this happens, and the stable result, do not depend
+on the order of firing. If firing never stops, the game ends. The \emph{length} is the number of placements, including the last one. Max wants a long
+game and Min a short one; $T_{\max}(G)$ and $T_{\min}(G)$ denote the optimal lengths when Max, respectively Min, moves first.
+
+These games were studied by Cranston and West and by Bonato, Kinnersley and Prałat \cite{BKP}, who record that $|T_{\max}(G)-T_{\min}(G)|\le1$ for every graph. On a tree
+both lengths equal $n-1$, while on the cycle $C_n$ they are $(n+1,n)$ for odd $n$ and $(n,n+1)$ for even $n$. West's page of problems on these games
+\cite{West} reports Cranston's conjecture:
+
+\begin{quote}
+\emph{$T_{\max}(G)=T_{\min}(G)$ only if $G$ is a tree.}
+\end{quote}
+
+\begin{theorem}\label{thm:parity}
+If $G$ is connected and contains a cycle, then $T_{\max}(G)$ is even and $T_{\min}(G)$ is odd.
+\end{theorem}
+
+\begin{corollary}[Cranston's conjecture]\label{cor:main}
+If $G$ is connected and $T_{\max}(G)=T_{\min}(G)$, then $G$ is a tree.
+\end{corollary}
+
+\Cref{cor:main} is immediate from \cref{thm:parity}. Together with the bound $|T_{\max}-T_{\min}|\le1$, it shows that the two lengths differ by exactly one on every connected graph that is not a tree.
+
+\section{Proof}
+
+Put $c(v)=d(v)-1\ge0$ and $C=\sum_vc(v)=2m-n$. Firing preserves the total number of chips, the \emph{mass}. Since a stable configuration satisfies
+$x\le c$, its mass is at most $C$, and the only stable configuration of mass $C$ is $c$ itself. After $k$ placements without the game ending, the
+configuration is stable of mass $k$. In particular the game ends by placement $C+1$.
+
+\begin{lemma}[Max can always continue below capacity]\label{lem:extend}
+If $x$ is stable with mass less than $C$, then some placement on $x$ leaves a stable configuration, so the game continues.
+\end{lemma}
+
+\begin{proof}
+Some $v$ has $x(v)<c(v)$, and then $x+e_v\le c$ is already stable.
+\end{proof}
+
+\begin{lemma}[Min can stop one short of capacity]\label{lem:stop}
+Let $ab$ be an edge lying on a cycle, and let $x$ be stable of mass $C-1$. Then placing a chip on $a$ or placing a chip on $b$ ends the game.
+\end{lemma}
+
+\begin{proof}
+Let $L$ be the Laplacian, $(Lf)(v)=\sum_{w\sim v}(f(v)-f(w))$. Firing according to a vector of firing counts $p$ changes a configuration by $-Lp$. If both
+placements stabilised, both results would have mass $C$, hence would equal $c$, so $x+e_a-Lp=c=x+e_b-Lq$ for integer vectors $p,q$, and $f=p-q$ satisfies
+$Lf=e_a-e_b$. Since $Lf\ne0$, $f$ is not constant; let $S$ be the set where $f$ is maximal, a nonempty proper subset. Summing over $S$, internal edges
+cancel and
+\[
+1\ \ge\ \sum_{v\in S}(Lf)(v)=\sum_{\substack{vw\in E\\ v\in S,\ w\notin S}}\bigl(f(v)-f(w)\bigr)\ \ge\ |\delta(S)|\ \ge\ 1,
+\]
+using integrality and connectivity. Hence $a\in S$, $b\notin S$ and $ab$ is the only edge leaving $S$; but the rest of the cycle through $ab$ also joins $a$
+to $b$ and must cross the cut. This is a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:parity}]
+Fix an edge $ab$ on a cycle. For a stable configuration $x$ of mass $C-1-f$ with $f\ge0$, let $M(x)$ and $N(x)$ be the optimal number of remaining
+placements when Max, respectively Min, is to move. We show by induction on $f$ that $M(x)$ is even and $N(x)$ is odd.
+
+For $f=0$: if Min is to move, she ends the game at once by \cref{lem:stop}, so $N(x)=1$. If Max is to move, he plays a stable addition (\cref{lem:extend}),
+reaching $c$, after which every placement ends the game; any other move ends the game immediately, giving $1$ instead of $2$. So $M(x)=2$.
+
+For $f\ge1$: if Max is to move, by \cref{lem:extend} he can reach a stable configuration of mass $C-f$, from which Min is to move, and by induction every such
+continuation has odd value $N$; a move that ends the game has value $1$ and is worse than $1+N\ge2$. So $M(x)=1+\max N$ over stable continuations, which is even.
+If Min is to move, ending the game immediately (if possible) gives $1$, while continuing gives $1+M$ with $M$ even, which is odd and at least $3$. Either way
+$N(x)$ is odd.
+
+The game starts from the empty configuration, of mass $0=C-1-(C-1)$; note that $C\ge n\ge3$ when $G$ has a cycle, since $m\ge n$. So $T_{\max}=M(0)$ is even and
+$T_{\min}=N(0)$ is odd.
+\end{proof}
+
+\begin{remark}
+The argument shows a little more: under optimal play Max never ends the game, and the game always ends on a move of Min. On a tree, \cref{lem:stop}
+fails, since every edge is a bridge, and both lengths equal $n-1=C+1$.
+\end{remark}
+
+\section{Formal verification and the use of AI}
+
+\Cref{cor:main} is \texttt{P105.main\_theorem} in a Lean~4 file using Mathlib, and \cref{thm:parity} is its lemma \texttt{toppling\_parity}. The game is defined
+directly from the rules: \texttt{stable} and \texttt{fires} as above, \texttt{settles} as reaching a stable configuration by firings, an endless cascade
+contributing no further placements, and the game value by minimax over $C+1$ placements. The lemmas above correspond to \texttt{exists\_stable\_add},
+\texttt{firing\_counts}, \texttt{no\_potential}, \texttt{not\_both} and \texttt{parity}. The proof depends only on Lean's three standard axioms. As a check of the
+definitions, an independent simulation of the same game gives the published values on trees and cycles. The code is at
+\begin{center}
+\url{https://github.com/matthewfongappdev-lgtm/cranston-toppling-conjecture}
+\end{center}
+
+The result was found by large language models (OpenAI GPT and Anthropic Claude models) working in an automated pipeline that the author designed.
+The models also wrote the Lean code and drafted this note. The author chose the problems and directed the work. No human referee has checked the
+result.
+
+\begin{thebibliography}{9}
+\bibitem{BKP} A.~Bonato, W.~B. Kinnersley and P.~Prałat, \emph{Toppling numbers of complete and random graphs}, Discrete Math. Theor. Comput. Sci. \textbf{16} (2014).
+\bibitem{West} D.~B. West, \emph{Games built on chip-firing}, \url{https://dwest.web.illinois.edu/regs/gamechip.html}, Question~3.
+\end{thebibliography}
+\end{document}
